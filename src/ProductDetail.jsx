@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { catalogCategory, isDemo } from "./catalog.js";
+import { catalogCategory, catalogType, isDemo } from "./catalog.js";
 
 export function ProductImage({ imageUrl, alt }) {
   const [failed, setFailed] = useState(false);
@@ -30,6 +30,8 @@ export function ProductDetail({ product, listUrl }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const photos = [...new Set([product.imageUrl, ...(product.detailImageUrls ?? [])].filter(Boolean))];
   const activePhoto = photos[activeIndex];
+  const category = catalogCategory(product.category);
+  const type = catalogType(product);
   const photoAlt = `${product.name} 사진 ${activeIndex + 1}`;
 
   return (
@@ -50,12 +52,14 @@ export function ProductDetail({ product, listUrl }) {
           )}
         </div>
         <div className="detail-info">
-          <p className="eyebrow">{catalogCategory(product.category)}</p>
+          <p className="eyebrow">{[category, type].filter(Boolean).join(" · ")}</p>
           <h1 id="detail-title">{product.name}</h1>
-          <dl className="product-specs">
-            {!isDemo && <div><dt>모델명</dt><dd>{product.model}</dd></div>}
-            <div><dt>계절</dt><dd>{product.season}</dd></div>
-          </dl>
+          {(!isDemo || category !== "안전화") && (
+            <dl className="product-specs">
+              {!isDemo && <div><dt>모델명</dt><dd>{product.model}</dd></div>}
+              {category !== "안전화" && <div><dt>계절</dt><dd>{product.season}</dd></div>}
+            </dl>
+          )}
           <h2>제품 설명</h2>
           <p className="product-description">{product.description || "등록된 설명이 없습니다."}</p>
         </div>

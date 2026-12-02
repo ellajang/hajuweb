@@ -71,7 +71,13 @@ nav a[aria-current=page]{color:var(--blue)}
 .category-menu button,.season-menu button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
 .category-menu button{padding:8px 12px;text-align:left;border-radius:4px}
 .category-menu button:hover,.category-menu button[aria-pressed=true]{background:#edf4f8;color:var(--blue)}
-.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.catalog-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.catalog-filters{margin-bottom:16px}
+.type-menu{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--line)}
+.season-menu + .type-menu{margin-top:10px;padding-left:12px}
+.type-menu button{padding:8px 2px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:14px;font-weight:700}
+.type-menu button:hover{color:var(--blue)}
+.type-menu button[aria-pressed=true]{border-bottom-color:var(--navy);color:var(--navy)}
 .season-menu{display:flex;flex-wrap:wrap;gap:5px}
 .season-menu button{padding:6px 10px;border-radius:20px;border:1px solid transparent}
 .season-menu button:hover{color:var(--blue)}
@@ -89,12 +95,6 @@ nav a[aria-current=page]{color:var(--blue)}
 @media(max-width:540px){.products{width:calc(100% - 32px)}.catalog-layout{grid-template-columns:1fr;gap:16px}.category-menu{display:flex;flex-wrap:wrap}.category-menu button{padding:6px 9px}.search,.search input{width:100%}.catalog-results .grid{gap:14px}.catalog-results .card-title{font-size:15px}}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
 .hero .button span{color:#3c6088}
-.hero .store-button{background:transparent;color:white;border-color:#9eabb9}
-.hero .store-button span{color:var(--active-blue)}
-.hero .store-button:hover{background:#ffffff14}
-.catalog-store{margin:32px 0 0;text-align:right;font-weight:700;color:var(--blue)}
-.catalog-store a:hover{text-decoration:underline}
-.external-link-icon{width:16px;height:16px;margin-inline-start:6px;vertical-align:-3px}
 
 .product-detail{padding-block:42px 84px;min-height:70vh}
 .product-loading{display:grid;place-content:center;justify-items:center;gap:12px;min-height:clamp(220px,35vh,360px);color:var(--muted);font-size:14px;text-align:center}
@@ -225,9 +225,33 @@ nav a[aria-current=page]{color:var(--blue)}
 .admin-page-guest{padding-top:clamp(80px,10vw,120px)}
 .admin-page-guest h1,.admin-page-guest>p{text-align:center}
 .admin-login{max-width:360px;margin-inline:auto}
+.admin-home-link{padding:7px 12px;border:1px solid #bdc8d3;background:white;text-align:center;cursor:pointer}
+.admin-home-link:hover{background:#edf4f8;color:var(--blue)}
 .admin-form fieldset{min-width:0;border:0;margin:0;padding:0}
 .admin-form label{display:grid;gap:5px;font-weight:650;font-size:14px}
 .admin-form input,.admin-form select,.admin-form textarea{font:inherit;min-width:0;padding:8px 10px;border:1px solid #bdc8d3;background:#fff;color:var(--ink)}
+.admin-classification{padding:14px 16px 16px;border:1px solid var(--line);border-radius:8px;background:#f7f9fb}
+.admin-classification h3{margin:0 0 10px;font-size:15px}
+.admin-classification-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.admin-classification-fields label{min-width:0}
+.admin-classification-fields select{width:100%;min-height:44px;border-radius:6px;padding-inline:12px;font-size:16px;font-weight:500}
+.admin-classification-fields select:enabled{cursor:pointer}
+@supports (appearance:base-select){
+  .admin-classification-fields select,.admin-classification-fields select::picker(select){appearance:base-select}
+  .admin-classification-fields select::picker-icon{color:var(--muted)}
+  .admin-classification-fields select::picker(select){
+    margin-top:5px;padding:4px;border:1px solid #bdc8d3;border-radius:8px;
+    background:white;color:var(--ink);box-shadow:0 8px 24px #17283e1f
+  }
+  .admin-classification-fields option{
+    display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;
+    border-radius:4px;font-size:15px;font-weight:500
+  }
+  .admin-classification-fields select:enabled option:enabled{cursor:pointer}
+  .admin-classification-fields option::checkmark{order:1;margin-inline-start:auto;color:var(--blue)}
+  .admin-classification-fields option:checked{background:#edf4f8;color:var(--navy);font-weight:700}
+  .admin-classification-fields option:is(:hover,:focus-visible){background:#e2eef7}
+}
 .admin-form input[type=file]{width:100%;padding:6px}
 .admin-form textarea{resize:vertical}
 .admin-fields,.admin-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

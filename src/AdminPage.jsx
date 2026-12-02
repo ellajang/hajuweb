@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { listProducts, saveProduct, signIn, signOut, uploadImage, validateImage } from "./admin-api.js";
-import { catalogCategory, productCategories, productSeasons, publicImageUrl } from "./catalog.js";
+import { catalogCategory, catalogType, categoryTypes, productCategories, productSeasons, publicImageUrl } from "./catalog.js";
 import { config } from "./config.js";
 import { ProductDetail, ProductImage } from "./ProductDetail.jsx";
 
 const emptyProduct = {
-  name: "", model: "", category: productCategories[0], season: productSeasons[0],
+  name: "", model: "", category: productCategories[0], type: "", season: productSeasons[0],
   description: "", published: false,
 };
 
@@ -37,6 +37,7 @@ function AdminLogin({ onSignIn }) {
       <label>비밀번호<input name="password" type="password" autoComplete="current-password" required /></label>
       {error && <p role="alert" className="admin-error">{error}</p>}
       <button type="submit" className="admin-primary" disabled={busy}>{busy ? "로그인 중…" : "로그인"}</button>
+      <a className="admin-home-link" href="/">홈페이지로 이동</a>
     </form>
   );
 }
@@ -56,6 +57,7 @@ function ProductPreview({ fields, cover, details, onClose }) {
 
     setProduct({
       ...fields,
+      category: fields.type || fields.category,
       name: fields.name.trim() || "제품명 미입력",
       model: fields.model.trim() || "—",
       description: fields.description.trim(),
@@ -81,7 +83,15 @@ function ProductPreview({ fields, cover, details, onClose }) {
 }
 
 function ProductEditor({ product, session, onSaved, onBack, onExpired }) {
-  const [fields, setFields] = useState(() => product ? { ...emptyProduct, ...product } : emptyProduct);
+  const [fields, setFields] = useState(() => product ? {
+    ...emptyProduct,
+    ...product,
+    category: catalogCategory(product.category),
+    type: catalogType(product),
+  } : emptyProduct);
+  const types = categoryTypes(fields.category);
+  const isSafetyFootwear = fields.category === "안전화";
+  const typeLabel = isSafetyFootwear ? "안전화 규격" : "작업복 종류";
   const [cover, setCover] = useState(product?.image_path ?? null);
   const [details, setDetails] = useState(product?.detail_image_paths ?? []);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -89,7 +99,7 @@ function ProductEditor({ product, session, onSaved, onBack, onExpired }) {
   const [error, setError] = useState("");
 
   function update(key, value) {
-    setFields(current => ({ ...current, [key]: value }));
+    setFields(current => ({ ...current, [key]: value, ...(key === "category" && { type: "" }) }));
   }
 
   function pickImages(event, multiple) {
@@ -129,8 +139,8 @@ function ProductEditor({ product, session, onSaved, onBack, onExpired }) {
       const saved = await saveProduct(session, product?.id, {
         name: fields.name.trim(),
         model: fields.model.trim(),
-        category: fields.category,
-        season: fields.season,
+        category: fields.type || fields.category,
+        season: isSafetyFootwear ? productSeasons[0] : fields.season,
         description: fields.description.trim(),
         published: fields.published,
         image_path: imagePath,
@@ -159,13 +169,33 @@ function ProductEditor({ product, session, onSaved, onBack, onExpired }) {
           <div className="admin-fields">
             <label>제품명<input value={fields.name} onChange={event => update("name", event.target.value)} required /></label>
             <label>모델명<input value={fields.model} onChange={event => update("model", event.target.value)} required /></label>
-            <label>카테고리<select value={fields.category} onChange={event => update("category", event.target.value)}>
-              {[...new Set([...productCategories, fields.category])].map(value => <option key={value}>{value}</option>)}
-            </select></label>
-            <label>계절<select value={fields.season} onChange={event => update("season", event.target.value)}>
-              {productSeasons.map(value => <option key={value}>{value}</option>)}
-            </select></label>
           </div>
+          <section className="admin-classification" aria-labelledby="admin-classification-title">
+            <h3 id="admin-classification-title">제품 분류</h3>
+            <div className="admin-classification-fields">
+              <label>카테고리
+                <select value={fields.category} onChange={event => update("category", event.target.value)}>
+                  {[...new Set([...productCategories, fields.category])].map(value => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              {!isSafetyFootwear && (
+                <label>계절
+                  <select value={fields.season} onChange={event => update("season", event.target.value)}>
+                    {productSeasons.map(value => <option key={value}>{value}</option>)}
+                  </select>
+                </label>
+              )}
+              {types.length > 0 && (
+                <label>{typeLabel}
+                  <select value={fields.type} onChange={event => update("type", event.target.value)}
+                    required={!product || fields.category !== catalogCategory(product.category)}>
+                    <option value="">{typeLabel} 선택</option>
+                    {types.map(value => <option key={value}>{value}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+          </section>
           <label>제품 설명<textarea rows="5" value={fields.description} onChange={event => update("description", event.target.value)} /></label>
           <div className="admin-photos">
             <div>
