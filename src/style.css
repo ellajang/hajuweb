@@ -220,6 +220,8 @@ nav a[aria-current=page]{color:var(--blue)}
 .admin-page h2{font-size:23px}
 .admin-page button{padding:7px 12px;border:1px solid #bdc8d3;background:white;color:var(--ink)}
 .admin-page .admin-primary{background:var(--home-navy);border-color:var(--home-navy);color:white}
+.admin-page .admin-danger{color:#a12222;border-color:#d7a2a2}
+.admin-page .admin-danger:enabled:hover{background:#fff0f0}
 .admin-page button:disabled{opacity:.55;cursor:default}
 .admin-form,.admin-form fieldset{display:grid;gap:16px}
 .admin-page-guest{padding-top:clamp(80px,10vw,120px)}

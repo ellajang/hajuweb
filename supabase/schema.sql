@@ -40,7 +40,7 @@ drop policy if exists "Read own catalog membership" on public.catalog_admins;
 create policy "Read own catalog membership" on public.catalog_admins
   for select to authenticated using (user_id = (select auth.uid()));
 
-grant insert, update on public.products to authenticated;
+grant insert, update, delete on public.products to authenticated;
 
 drop policy if exists "Catalog admins read all products" on public.products;
 create policy "Catalog admins read all products" on public.products
@@ -57,6 +57,11 @@ create policy "Catalog admins update products" on public.products
   for update to authenticated
   using (exists (select 1 from public.catalog_admins where user_id = (select auth.uid())))
   with check (exists (select 1 from public.catalog_admins where user_id = (select auth.uid())));
+
+drop policy if exists "Catalog admins delete products" on public.products;
+create policy "Catalog admins delete products" on public.products
+  for delete to authenticated
+  using (exists (select 1 from public.catalog_admins where user_id = (select auth.uid())));
 
 drop policy if exists "Catalog admins upload product images" on storage.objects;
 create policy "Catalog admins upload product images" on storage.objects

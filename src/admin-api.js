@@ -66,6 +66,15 @@ export async function saveProduct(session, id, product) {
   return rows[0];
 }
 
+export async function deleteProduct(session, id) {
+  const rows = await request(`/rest/v1/products?id=eq.${encodeURIComponent(id)}&select=id`, {
+    token: session.access_token,
+    method: "DELETE",
+    headers: { Prefer: "return=representation" },
+  });
+  if (!rows?.length) throw new Error("삭제할 제품이 없거나 삭제 권한이 없습니다.");
+}
+
 export function validateImage(file) {
   if (!Object.hasOwn(imageExtensions, file.type) || file.size === 0 || file.size > 5 * 1024 * 1024) {
     throw new Error("사진은 5MB 이하 JPG, PNG, WebP, AVIF 파일만 등록할 수 있습니다.");

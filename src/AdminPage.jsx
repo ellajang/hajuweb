@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { listProducts, saveProduct, signIn, signOut, uploadImage, validateImage } from "./admin-api.js";
+import { deleteProduct, listProducts, saveProduct, signIn, signOut, uploadImage, validateImage } from "./admin-api.js";
 import { catalogCategory, catalogType, categoryTypes, productCategories, productSeasons, publicImageUrl } from "./catalog.js";
 import { config } from "./config.js";
 import { ProductDetail, ProductImage } from "./ProductDetail.jsx";
@@ -259,6 +259,9 @@ function AdminCatalog({ session, onSignOut }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const deleting = deletingId !== null;
   const term = query.trim().toLowerCase();
   const visibleProducts = (products ?? []).filter(product =>
     (!category || catalogCategory(product.category) === category) &&
@@ -284,10 +287,29 @@ function AdminCatalog({ session, onSignOut }) {
     setMessage(saved.published ? "저장했습니다. 공개 제품 목록에 표시됩니다." : "비공개로 저장했습니다.");
   }
 
+  async function removeProduct(product) {
+    if (deleting || !window.confirm(`‘${product.name}’ (${product.model}) 제품을 삭제할까요? 삭제 후에는 복구할 수 없습니다.`)) return;
+
+    setDeletingId(product.id);
+    setDeleteError("");
+    setMessage("");
+    try {
+      await deleteProduct(session, product.id);
+      setProducts(current => current.filter(item => item.id !== product.id));
+      setMessage(`‘${product.name}’ 제품을 삭제했습니다.`);
+    } catch (failure) {
+      setDeleteError(failure.status === 401
+        ? "로그인이 만료됐습니다. 로그아웃한 뒤 다시 로그인해 주세요."
+        : `‘${product.name}’ 제품의 삭제를 확인하지 못했습니다. ${failure.message}`);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <>
       {!editor && <div className="admin-actions admin-toolbar">
-        <button onClick={onSignOut}>로그아웃</button>
+        <button onClick={onSignOut} disabled={deleting}>로그아웃</button>
       </div>}
       {editor ? (
         <ProductEditor product={editor.product} session={session} onSaved={onSaved}
@@ -297,7 +319,7 @@ function AdminCatalog({ session, onSignOut }) {
           <div className="admin-list-heading">
             <h2 id="admin-products-title">제품 목록</h2>
             {products && (
-              <button className="admin-primary" onClick={() => { setMessage(""); setEditor({}); }}>
+              <button className="admin-primary" disabled={deleting} onClick={() => { setMessage(""); setDeleteError(""); setEditor({}); }}>
                 <span aria-hidden="true">+ </span>새 제품 등록
               </button>
             )}
@@ -318,6 +340,7 @@ function AdminCatalog({ session, onSignOut }) {
             </div>
           )}
           {message && <p role="status">{message}</p>}
+          {deleteError && <p role="alert" className="admin-error">{deleteError}</p>}
           {error && <p role="alert" className="admin-error">{error} <button onClick={() => {
             setError("");
             setAttempt(current => current + 1);
@@ -339,7 +362,14 @@ function AdminCatalog({ session, onSignOut }) {
                     <small>{product.model} · {catalogCategory(product.category)} · {product.published ? "공개" : "비공개"}</small>
                   </div>
                 </div>
-                <button onClick={() => { setMessage(""); setEditor({ product }); }} aria-label={`${product.name} 수정`}>수정</button>
+                <div className="admin-actions">
+                  <button disabled={deleting} onClick={() => { setMessage(""); setDeleteError(""); setEditor({ product }); }}
+                    aria-label={`${product.name} 수정`}>수정</button>
+                  <button type="button" className="admin-danger" disabled={deleting} onClick={() => removeProduct(product)}
+                    aria-label={`${product.name} ${deletingId === product.id ? "삭제 중" : "삭제"}`}>
+                    {deletingId === product.id ? "삭제 중…" : "삭제"}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
